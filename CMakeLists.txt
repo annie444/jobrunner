@@ -17,7 +17,11 @@ include(cmake/variables.cmake)
 
 add_library(
     jobrunner_lib OBJECT
-    source/lib.cpp
+    source/runner.cpp
+    source/shell_job.cpp
+    source/sleep_job.cpp
+    source/temp_file.cpp
+    source/composite_job.cpp
 )
 
 target_include_directories(
@@ -27,9 +31,6 @@ target_include_directories(
 )
 
 target_compile_features(jobrunner_lib PUBLIC cxx_std_20)
-
-find_package(fmt REQUIRED)
-target_link_libraries(jobrunner_lib PRIVATE fmt::fmt)
 
 # ---- Declare executable ----
 

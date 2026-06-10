@@ -1,33 +1,45 @@
-#ifndef JOB_RESULT_HEADER_H
-#define JOB_RESULT_HEADER_H
+#ifndef JOBRUNNER_JOB_RESULT_HPP
+#define JOBRUNNER_JOB_RESULT_HPP
 
+#include <chrono>
+#include <optional>
 #include <string>
-#include <variant>
 
-template <typename T, typename E> class Result {
-public:
-  static Result ok(T value);
-  static Result err(E error);
+struct job_result
+{
+  std::string job_name;
+  bool success;
+  std::optional<int> exit_code;
+  std::chrono::milliseconds duration;
+  std::string message;
 
-  bool is_ok() const;
-  T &value();
-  E &error();
+  static auto ok(std::string name,
+                 std::chrono::milliseconds duration,
+                 std::string message = {}) -> job_result
+  {
+    return {
+        .job_name = std::move(name),
+        .success = true,
+        .exit_code = 0,
+        .duration = duration,
+        .message = std::move(message),
 
-private:
-  std::variant<T, E> data_;
+    };
+  }
+
+  static auto failed(std::string name,
+                     std::chrono::milliseconds duration,
+                     std::string message,
+                     std::optional<int> exit_code = std::nullopt) -> job_result
+  {
+    return {
+        .job_name = std::move(name),
+        .success = false,
+        .exit_code = exit_code,
+        .duration = duration,
+        .message = std::move(message),
+    };
+  }
 };
 
-class JobError {
-public:
-  std::string render() const;
-};
-
-template <typename T> class Metric : Result<T, JobError> {
-public:
-  Metric(std::string name, T value);
-  std::string render() const;
-};
-
-class JobResult : Metric<std::string> {};
-
-#endif
+#endif  // JOBRUNNER_JOB_RESULT_HPP

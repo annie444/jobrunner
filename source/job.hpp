@@ -1,30 +1,40 @@
-#ifndef JOB_HEADER_H
-#define JOB_HEADER_H
+#ifndef JOBRUNNER_JOB_HPP
+#define JOBRUNNER_JOB_HPP
 
-#include "job_result.hpp"
 #include <string>
 #include <vector>
 
-class Job {
+#include "job_result.hpp"
+
+class job
+{
 public:
-  virtual ~Job() = default;
-  virtual std::string name() const = 0;
-  virtual JobResult run() = 0;
+  job() = default;
+  auto operator=(job&&) -> job& = delete;
+  job(const job&) = default;
+  job(job&&) = default;
+  auto operator=(const job&) -> job& = delete;
+  virtual ~job() = default;
+  virtual auto name() const -> std::string = 0;
+  virtual auto run() -> job_result = 0;
 };
 
-class JobConfig {
+class job_config
+{
 public:
-  JobConfig(std::string name, std::vector<std::string> args);
+  ~job_config() = default;
 
-  JobConfig(const JobConfig &) = delete;
-  JobConfig &operator=(const JobConfig &) = delete;
+  job_config(std::string name, std::vector<std::string> args);
 
-  JobConfig(JobConfig &&) noexcept = default;
-  JobConfig &operator=(JobConfig &&) noexcept = default;
+  job_config(const job_config&) = delete;
+  auto operator=(const job_config&) -> job_config& = delete;
+
+  job_config(job_config&&) noexcept = default;
+  auto operator=(job_config&&) noexcept -> job_config& = default;
 
 private:
-  std::string name_;
-  std::vector<std::string> args_;
+  std::string m_name;
+  std::vector<std::string> m_args;
 };
 
-#endif
+#endif  // JOBRUNNER_JOB_HPP

@@ -11,15 +11,25 @@ include(Catch)
 
 # ---- Tests ----
 
-add_executable(jobrunner_test source/jobrunner_test.cpp)
+add_executable(jobrunner_test_runner source/test_runner.cpp)
 target_link_libraries(
-    jobrunner_test PRIVATE
+    jobrunner_test_runner PRIVATE
     jobrunner_lib
     Catch2::Catch2WithMain
 )
-target_compile_features(jobrunner_test PRIVATE cxx_std_20)
+target_compile_features(jobrunner_test_runner PRIVATE cxx_std_20)
 
-catch_discover_tests(jobrunner_test)
+catch_discover_tests(jobrunner_test_runner)
+
+add_executable(jobrunner_test_result source/test_result.cpp)
+target_link_libraries(
+    jobrunner_test_result PRIVATE
+    jobrunner_lib
+    Catch2::Catch2WithMain
+)
+target_compile_features(jobrunner_test_result PRIVATE cxx_std_20)
+
+catch_discover_tests(jobrunner_test_result)
 
 # ---- End-of-file commands ----
 
